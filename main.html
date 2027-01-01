@@ -2,126 +2,227 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>My Messenger</title><style>
-* {
-    box-sizing: border-box;
-}
+<title>Messenger</title><style>
+* { box-sizing: border-box; }
 
 body {
     margin: 0;
     font-family: Arial, sans-serif;
-    background: #e9edf5;
+    background: #eef1f6;
 }
 
-.app {
-    max-width: 500px;
-    height: 100vh;
+button, input {
+    font: inherit;
+}
+
+button {
+    cursor: pointer;
+    border: none;
+    border-radius: 8px;
+    padding: 11px;
+    background: #1877f2;
+    color: white;
+}
+
+input {
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    outline: none;
+}
+
+.auth {
+    max-width: 380px;
+    margin: 80px auto;
+    padding: 25px;
+    background: white;
+    border-radius: 15px;
+}
+
+.auth input {
+    display: block;
+    width: 100%;
+    margin: 12px 0;
+}
+
+.auth button {
+    width: 100%;
+    margin-top: 8px;
+}
+
+#app {
+    display: none;
+    height: 100dvh;
+    max-width: 1100px;
     margin: auto;
     background: white;
+}
+
+.sidebar {
+    width: 350px;
+    border-right: 1px solid #ddd;
     display: flex;
     flex-direction: column;
 }
 
-header {
-    background: #1877f2;
-    color: white;
+.top {
     padding: 18px;
-    font-size: 21px;
-    font-weight: bold;
+    border-bottom: 1px solid #ddd;
 }
 
-#auth {
-    padding: 20px;
+.top h2 {
+    margin: 0 0 12px;
+    color: #1877f2;
 }
 
-input, button {
-    padding: 12px;
-    border-radius: 8px;
-    border: 1px solid #ddd;
-    font-size: 15px;
-}
-
-#auth input {
+#search {
     width: 100%;
-    margin-bottom: 10px;
 }
 
-button {
-    background: #1877f2;
-    color: white;
-    border: none;
+#users {
+    overflow-y: auto;
+}
+
+.person {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    border-bottom: 1px solid #eee;
     cursor: pointer;
 }
 
-#chat {
-    display: none;
+.person:hover {
+    background: #f2f5fa;
+}
+
+.avatar {
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: #1877f2;
+    color: white;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+}
+
+.chat {
     flex: 1;
+    min-width: 0;
+    display: flex;
     flex-direction: column;
-    min-height: 0;
+}
+
+.chatHeader {
+    padding: 15px;
+    border-bottom: 1px solid #ddd;
+    font-weight: bold;
 }
 
 #messages {
     flex: 1;
     overflow-y: auto;
-    padding: 15px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
 }
 
-.message {
-    background: #e8f0fe;
-    padding: 10px 13px;
-    border-radius: 12px;
-    margin-bottom: 10px;
+.bubble {
+    max-width: 75%;
     width: fit-content;
-    max-width: 85%;
+    padding: 11px 15px;
+    border-radius: 16px;
+    background: #e9edf3;
     overflow-wrap: anywhere;
 }
 
-.message small {
-    display: block;
-    color: #666;
-    margin-bottom: 5px;
+.mine {
+    align-self: flex-end;
+    background: #1877f2;
+    color: white;
 }
 
-#sendBox {
+.bubble small {
+    display: block;
+    font-size: 10px;
+    margin-top: 5px;
+    opacity: .7;
+}
+
+.sendBox {
     display: flex;
-    padding: 10px;
     gap: 8px;
+    padding: 12px;
     border-top: 1px solid #ddd;
 }
 
-#text {
+.sendBox input {
     flex: 1;
     min-width: 0;
 }
-</style></head><body><div class="app"><header>My Messenger</header><div id="auth">
-    <h2>Đăng nhập</h2><input id="email" type="email"
-placeholder="Email">
 
-<input id="password" type="password"
-placeholder="Mật khẩu">
+.empty {
+    margin: auto;
+    text-align: center;
+    color: #888;
+    padding: 20px;
+}
 
-<button id="login">Đăng nhập</button>
+@media(max-width:650px) {
+    .sidebar { width: 100%; }
+    .chat { display: none; }
+    #app.chatOpen .sidebar { display: none; }
+    #app.chatOpen .chat { display: flex; }
+    #app { height: 100dvh; }
+}
+</style></head><body><!-- LOGIN / REGISTER --><div class="auth" id="auth">
+    <h1>Messenger</h1>
+    <p>Đăng nhập hoặc tạo tài khoản</p><input id="name" placeholder="Tên người dùng (khi đăng ký)">
+<input id="email" type="email" placeholder="Email">
+<input id="password" type="password" placeholder="Mật khẩu">
+
 <button id="register">Đăng ký</button>
+<button id="login">Đăng nhập</button>
 
-<p id="status"></p>
+<p id="error"></p>
 
-</div><div id="chat"><div style="padding:10px">
-    <span id="user"></span>
-    <button id="logout" style="float:right">
-        Đăng xuất
-    </button>
-</div>
+</div><!-- MAIN APP --><div id="app"><div class="sidebar">
 
-<div id="messages"></div>
+    <div class="top">
+        <h2>Messenger</h2>
+        <div id="myName"></div>
+        <input id="search" placeholder="Tìm kiếm người dùng...">
+        <button id="logout" style="margin-top:10px">
+            Đăng xuất
+        </button>
+    </div>
 
-<div id="sendBox">
-    <input id="text"
-    placeholder="Nhập tin nhắn...">
-
-    <button id="send">Gửi</button>
-</div>
+    <div id="users"></div>
 
 </div>
+
+<div class="chat">
+
+    <div class="chatHeader" id="chatTitle">
+        Messenger
+    </div>
+
+    <div id="messages">
+        <div class="empty">
+            <h2>💬</h2>
+            <p>Chọn một người để bắt đầu trò chuyện</p>
+        </div>
+    </div>
+
+    <div class="sendBox">
+        <input id="messageInput" placeholder="Nhập tin nhắn...">
+        <button id="send">Gửi</button>
+    </div>
+
+</div>
+
 </div><script type="module">
 
 import { initializeApp }
@@ -138,14 +239,20 @@ import {
 import {
     getFirestore,
     collection,
+    doc,
+    setDoc,
+    getDoc,
+    getDocs,
     addDoc,
     query,
+    where,
     orderBy,
     onSnapshot,
-    serverTimestamp
+    serverTimestamp,
+    limit
 } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
-// THAY BẰNG FIREBASE CONFIG CỦA BẠN
+// THAY FIREBASE CONFIG CỦA BẠN
 
 const firebaseConfig = {
     apiKey: "YOUR_API_KEY",
@@ -154,150 +261,260 @@ const firebaseConfig = {
     appId: "YOUR_APP_ID"
 };
 
-const app = initializeApp(firebaseConfig);
+const appFirebase = initializeApp(firebaseConfig);
+const auth = getAuth(appFirebase);
+const db = getFirestore(appFirebase);
 
-const auth = getAuth(app);
-const db = getFirestore(app);
+let currentUser = null;
+let selectedUser = null;
+let stopMessages = null;
+let stopUsers = null;
 
-const messagesRef = collection(db, "messages");
+const $ = id => document.getElementById(id);
 
-let unsubscribe = null;
+// TẠO ID CUỘC TRÒ CHUYỆN CỐ ĐỊNH CHO HAI NGƯỜI
+
+function chatId(a, b) {
+    return [a, b].sort().join("_");
+}
 
 // ĐĂNG KÝ
 
-document.getElementById("register").onclick =
-async () => {
+$("register").onclick = async () => {
     try {
-        await createUserWithEmailAndPassword(
-            auth,
-            email.value.trim(),
-            password.value
+        const name = $("name").value.trim();
+        const email = $("email").value.trim();
+        const password = $("password").value;
+
+        if (!name) throw new Error("Nhập tên người dùng!");
+
+        const result = await createUserWithEmailAndPassword(
+            auth, email, password
         );
+
+        await setDoc(doc(db, "users", result.user.uid), {
+            name,
+            email,
+            uid: result.user.uid
+        });
+
     } catch(e) {
-        status.textContent = e.message;
+        $("error").textContent = e.message;
     }
 };
 
 // ĐĂNG NHẬP
 
-document.getElementById("login").onclick =
-async () => {
+$("login").onclick = async () => {
     try {
         await signInWithEmailAndPassword(
             auth,
-            email.value.trim(),
-            password.value
+            $("email").value.trim(),
+            $("password").value
         );
     } catch(e) {
-        status.textContent = e.message;
+        $("error").textContent = e.message;
     }
 };
 
-// KIỂM TRA TÀI KHOẢN
+// ĐĂNG XUẤT
 
-onAuthStateChanged(auth, user => {
+$("logout").onclick = () => signOut(auth);
 
-    const authBox = document.getElementById("auth");
-    const chat = document.getElementById("chat");
+// KIỂM TRA ĐĂNG NHẬP
 
-    if(user) {
-        authBox.style.display = "none";
-        chat.style.display = "flex";
+onAuthStateChanged(auth, async user => {
 
-        document.getElementById("user").textContent =
-        "Đang đăng nhập: " + user.email;
+    if(stopMessages) stopMessages();
+    if(stopUsers) stopUsers();
 
-        loadMessages();
-
-    } else {
-        authBox.style.display = "block";
-        chat.style.display = "none";
-
-        if(unsubscribe) {
-            unsubscribe();
-            unsubscribe = null;
-        }
+    if(!user) {
+        currentUser = null;
+        selectedUser = null;
+        $("auth").style.display = "block";
+        $("app").style.display = "none";
+        $("app").classList.remove("chatOpen");
+        return;
     }
+
+    currentUser = user;
+
+    $("auth").style.display = "none";
+    $("app").style.display = "flex";
+
+    const profile = await getDoc(doc(db, "users", user.uid));
+
+    $("myName").textContent =
+        profile.exists() ? profile.data().name : user.email;
+
+    loadUsers();
+
 });
 
-// TẢI TIN NHẮN REALTIME
+// TẢI DANH SÁCH NGƯỜI DÙNG
 
-function loadMessages() {
+function loadUsers() {
 
-    if(unsubscribe) unsubscribe();
+    const q = collection(db, "users");
+
+    stopUsers = onSnapshot(q, snapshot => {
+
+        const box = $("users");
+        box.innerHTML = "";
+
+        const keyword = $("search").value.toLowerCase();
+
+        snapshot.forEach(item => {
+
+            const person = item.data();
+
+            if(person.uid === currentUser.uid) return;
+
+            if(!person.name.toLowerCase().includes(keyword)) return;
+
+            const row = document.createElement("div");
+            row.className = "person";
+
+            const avatar = document.createElement("div");
+            avatar.className = "avatar";
+            avatar.textContent = person.name.charAt(0).toUpperCase();
+
+            const label = document.createElement("div");
+            label.textContent = person.name;
+
+            row.append(avatar, label);
+
+            row.onclick = () => openChat(person);
+
+            box.appendChild(row);
+
+        });
+
+    });
+}
+
+$("search").addEventListener("input", () => {
+    // Danh sách tự cập nhật khi có thay đổi từ Firestore.
+    // Gọi lại hàm tải danh sách để áp dụng từ khóa.
+    if(stopUsers) stopUsers();
+    loadUsers();
+});
+
+// MỞ CUỘC TRÒ CHUYỆN
+
+async function openChat(person) {
+
+    selectedUser = person;
+
+    $("app").classList.add("chatOpen");
+
+    $("chatTitle").textContent = person.name;
+
+    $("messages").innerHTML = "";
+
+    if(stopMessages) stopMessages();
+
+    const id = chatId(currentUser.uid, person.uid);
+
+    const conversationRef = doc(db, "chats", id);
+
+    const existing = await getDoc(conversationRef);
+
+    if(!existing.exists()) {
+        await setDoc(conversationRef, {
+            members: [currentUser.uid, person.uid],
+            createdAt: serverTimestamp()
+        });
+    }
+
+    const messagesRef = collection(
+        db, "chats", id, "messages"
+    );
 
     const q = query(
         messagesRef,
-        orderBy("createdAt", "asc")
+        orderBy("createdAt", "asc"),
+        limit(200)
     );
 
-    unsubscribe = onSnapshot(q, snapshot => {
+    stopMessages = onSnapshot(q, snapshot => {
 
-        const box = document.getElementById("messages");
+        const box = $("messages");
         box.innerHTML = "";
 
-        snapshot.forEach(doc => {
+        snapshot.forEach(item => {
 
-            const data = doc.data();
+            const data = item.data();
 
-            const message = document.createElement("div");
-            message.className = "message";
+            const bubble = document.createElement("div");
 
-            const sender = document.createElement("small");
-            sender.textContent = data.email || "Người dùng";
+            bubble.className = "bubble";
+
+            if(data.uid === currentUser.uid) {
+                bubble.classList.add("mine");
+            }
 
             const content = document.createElement("div");
             content.textContent = data.text;
 
-            message.append(sender, content);
-            box.appendChild(message);
+            const time = document.createElement("small");
+
+            time.textContent = data.createdAt
+                ? data.createdAt.toDate().toLocaleTimeString(
+                    "vi-VN",
+                    {hour:"2-digit", minute:"2-digit"}
+                )
+                : "Đang gửi...";
+
+            bubble.append(content, time);
+
+            box.appendChild(bubble);
 
         });
 
         box.scrollTop = box.scrollHeight;
 
-    }, error => {
-        console.error(error);
     });
+
 }
 
 // GỬI TIN NHẮN
 
 async function sendMessage() {
 
-    const input = document.getElementById("text");
+    const input = $("messageInput");
     const text = input.value.trim();
 
-    if(!text || !auth.currentUser) return;
+    if(!text || !selectedUser) return;
+
+    const person = selectedUser;
+    input.value = "";
 
     try {
-        await addDoc(messagesRef, {
-            text: text,
-            email: auth.currentUser.email,
-            uid: auth.currentUser.uid,
-            createdAt: serverTimestamp()
-        });
 
-        input.value = "";
+        const id = chatId(currentUser.uid, person.uid);
+
+        await addDoc(
+            collection(db, "chats", id, "messages"),
+            {
+                text,
+                uid: currentUser.uid,
+                createdAt: serverTimestamp()
+            }
+        );
 
     } catch(e) {
-        alert("Không thể gửi tin nhắn: " + e.message);
+        input.value = text;
+        alert("Lỗi gửi tin nhắn: " + e.message);
     }
+
 }
 
-document.getElementById("send").onclick = sendMessage;
+$("send").onclick = sendMessage;
 
-document.getElementById("text").addEventListener(
-    "keydown", e => {
-        if(e.key === "Enter") sendMessage();
-    }
-);
-
-// ĐĂNG XUẤT
-
-document.getElementById("logout").onclick = () => {
-    signOut(auth);
-};
+$("messageInput").addEventListener("keydown", e => {
+    if(e.key === "Enter") sendMessage();
+});
 
 </script></body>
 </html>
